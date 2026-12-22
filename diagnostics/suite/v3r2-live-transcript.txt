@@ -1,0 +1,127 @@
+SUITE V3R2 live target transcript
+Captured: 2026-12-17
+System: AS400SYS
+Target release: V3R2M0
+
+Provenance
+----------
+The coordinator entered all records from these repository files into RCDLEN(112)
+source members with SEU, preserving blank records and completing columns 71-100
+with SEU's right-hand view:
+
+  suite/c/BMHELLO.C       -> BMSUITE/QCSRC(BMHELLO)
+  suite/rexx/BMBUILD.REX  -> BMSUITE/QREXSRC(BMBUILD)
+  suite/rexx/BMRUN.REX    -> BMSUITE/QREXSRC(BMRUN)
+
+The exact documented commands were then run in a fresh saved-credential V3R2
+5250 session:
+
+  STRREXPRC SRCMBR(BMBUILD) SRCFILE(BMSUITE/QREXSRC) PARM('BMSUITE V3R2M0')
+  STRREXPRC SRCMBR(BMRUN) SRCFILE(BMSUITE/QREXSRC) PARM('BMSUITE')
+
+Build and REXX run result (raw 5250 read_screen text)
+----------------------------------------------------
+
+  Start of terminal session.
+  BUILD OBJECT=BMSUITE/BMHELLO TYPE=*PGM
+  BUILD RELEASE=V3R2M0
+  BUILD STATUS=SUCCESS
+  Press ENTER to end terminal session.
+  End of terminal session.
+
+  Start of terminal session.
+  RUN OBJECT=BMSUITE/BMHELLO
+  RUN STATUS=SUCCESS
+  Press ENTER to end terminal session.
+
+BMHELLO stdout (raw 5250 read_screen text)
+-----------------------------------------
+
+  BENCH_VER=1.0
+  WORKER=BMHELLO
+  WORKER_STATUS=READY
+  Press ENTER to end terminal session.
+
+Notes
+-----
+- No RPG program or prebuilt suite object was used.
+- BMBUILD deleted/rebuilt BMSUITE/BMHELLO and reached its post-build CHKOBJ
+  success path before printing BUILD STATUS=SUCCESS.
+- BMRUN reached the CALL success path and printed RUN STATUS=SUCCESS.
+- The earlier screenshot API returned unusable 96x8 thumbnails; this text
+  capture is the authoritative review artifact from 5250 screen capture.
+
+CRTBNDC OPTIMIZE prompt and rejection (raw 5250 read_screen text)
+----------------------------------------------------------------
+
+                        Create Bound C Program (CRTBNDC)
+
+ Type choices, press Enter.
+
+ Program  . . . . . . . . . . . . > BMHELLO       Name
+   Library  . . . . . . . . . . . >   BMSUITE     Name, *CURLIB
+ Source file  . . . . . . . . . . > QCSRC         Name
+   Library  . . . . . . . . . . . >   BMSUITE     Name, *LIBL, *CURLIB
+ Source member  . . . . . . . . . > BMHELLO       Name, *PGM
+ Text 'description' . . . . . . .   *SRCMBRTXT
+
+                            Additional Parameters
+
+ Output . . . . . . . . . . . . . > *PRINT        *NONE, *PRINT
+ Optimization . . . . . . . . . . > 10            *NONE, *BASIC, *FULL
+
+                                                                         Bottom
+ F3=Exit   F4=Prompt   F5=Refresh   F10=Additional parameters   F12=Cancel
+ F13=How to use this display        F24=More keys
+ '10        ' not valid for parameter OPTIMIZE.
+
+Negative-path qualification
+---------------------------
+
+Unsupported release:
+
+  STRREXPRC SRCMBR(BMBUILD) SRCFILE(BMSUITE/QREXSRC) \
+    PARM('BMSUITE V9R9M0')
+
+Raw 5250 output:
+
+  Start of terminal session.
+  BMSUITE BUILD ERROR: UNSUPPORTED RELEASE V9R9M0
+  BUILD STATUS=FAILED
+  Press ENTER to end terminal session.
+
+The main menu then displayed:
+
+  REXX procedure BMBUILD ended; return code 8.
+
+F1 Additional Message Information on that message displayed:
+
+  Message ID . . . . . . :   CPF7CFF       Severity . . . . . . . :   30
+  Message type . . . . . :   Diagnostic
+  Message . . . . :   REXX procedure BMBUILD ended; return code 8.
+  Cause . . . . . :   A return code other than zero (0) was specified on the
+    exit from REXX procedure BMBUILD in file QREXSRC, library BMSUITE.
+
+Missing program/library:
+
+  STRREXPRC SRCMBR(BMRUN) SRCFILE(BMSUITE/QREXSRC) PARM('NOEXIST')
+
+5250 session wait matched `RUN STATUS=FAILED`; after ending the terminal
+session, the main menu displayed:
+
+  REXX procedure BMRUN ended; return code 8.
+
+Missing C source member:
+
+  CRTLIB LIB(BMFAIL)
+  CRTSRCPF FILE(BMFAIL/QCSRC) RCDLEN(112)
+  STRREXPRC SRCMBR(BMBUILD) SRCFILE(BMSUITE/QREXSRC) \
+    PARM('BMFAIL V3R2M0')
+
+5250 session wait matched `MISSING BMFAIL/QCSRC(BMHELLO)`; after ending
+the terminal session, the main menu displayed:
+
+  REXX procedure BMBUILD ended; return code 8.
+
+The temporary BMFAIL library and BMTEST scratch member were deleted after the
+qualification runs.

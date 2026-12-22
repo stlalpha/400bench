@@ -11,6 +11,14 @@ test: diskbench
 	sh tests/native-layout.sh
 	sh tests/check-native-counters.sh
 	sh tests/check-native-cpu.sh
+	sh tests/suite-build.sh
+	sh tests/suite-discover.sh
+	sh tests/suite-primitives.sh
+	sh tests/suite-stats.sh
+	sh tests/suite-results.sh
+	sh tests/suite-driver.sh
+	sh tests/suite-collect.sh
+	sh tests/suite-pool.sh
 
 clean:
 	rm -f diskbench

@@ -1,4 +1,64 @@
-# AS/400 Synthetic Disk Benchmark
+# AS/400 Portable Benchmark Suite (PoC Branch — `benchmark-suite`)
+
+> This branch develops the next-generation **portable, source-only AS/400 benchmark suite** under [`suite/`](suite/README.md) alongside the stable V3R2 RPG/CL disk benchmark on [`main`](https://github.com/stlalpha/400bench/tree/main).
+
+## The Idea Behind the PoC
+
+IBM never published simple clock-rate or MIPS comparisons for AS/400, and single-level storage means real performance depends on **CPU, memory pool sizing, paging, and disk activity together** (the same reason IBM created CPW). The goal of this PoC is a **single, source-only benchmark tree** that hobbyists can compile and run on anything from a 4–16 MiB **V2R3 CISC (IMPI)** machine up to a modern multi-core **POWER / IBM i** box—reporting honest, raw measurements with documented conditions instead of invented normalized scores.
+
+### Core Design Principles
+- **Source-only, minimal dependencies:** Portable ANSI C89 (`CRTBNDC`/`CRTCMOD`) + uncompiled base OS/400 REXX (`STRREXPRC`) + DDS/CL. No RPG, no SAVF binaries, no `QSYSINC` headers, no PASE/QShell.
+- **Fixed-time, measure work done:** Every run fits inside a hard **30-minute wall-clock cap** (setup included, with a reserved cleanup tail) so an 8 MiB CISC machine finishes cleanly without hanging.
+- **Discover, never hardcode:** Memory, processor/thread count, pool ceilings, activity levels, and dataset size (`2x` the private pool by default) are discovered at runtime from the target machine.
+- **Dedicated private memory pool:** Runs workers inside a suite-owned subsystem and private pool (recording `QPFRADJ` without altering system-wide tuning) and reads back actual granted pool size, activity level, and worker routing.
+- **Three complementary workloads:**
+  1. **Raw integer CPU kernel** — small cache-resident synthetic mix reporting raw iterations/sec (no MIPS claims).
+  2. **Sequential read / paging pass** — primes the dataset and measures setup + paging/fault behavior.
+  3. **Multi-worker commercial transaction sweep** — keyed random read, small CPU step, update-in-place, balanced 1-in-20 insert/delete, and a statically bound second-module call across a hardware-derived concurrency curve (`1, 0.5x, 1x, 2x, 4x` discovered threads, deduplicated), reporting raw throughput, 95% confidence intervals, lock timeouts, paging, and CPU %.
+- **EBCDIC/CCSID-safe raw output:** Canonical `KEY=VALUE` + CSV output (plus valid JSON export and fixed-width 80-column reports), preserving exact `0` vs. `MISSING`/`UNSUPPORTED`/`INVALID` states.
+
+## Where We Are Now
+
+**Phase 1 (Core Foundation & Plumbing) — Complete (7/7 components built & live-verified on physical V3R2M0):**
+
+| Status | Component | What It Does |
+| --- | --- | --- |
+| Done | **Build & Launch (`BMBUILD.REX`, `BMRUN.REX`, `BMHELLO`)** | Release-profiled source-only compiler driver (`V2R3M0`–`V5R2M0`) and smoke worker |
+| Done | **Capability Discovery (`BMDISC`)** | Discovers OS release, arch/model, main storage (`SSTS0300`), CPU/threads (`SSTS0200` + fallbacks), `QPFRADJ`, `QMAXACTLVL`, `QBASPOOL` |
+| Done | **Deterministic Workload Primitives (`BMPRIM`)** | Portable C89 PRNG, integer/string kernels, and deterministic record/checksum primitives (host + big-endian OS/400 verified) |
+| Done | **REXX Run Driver & Worker Exchange (`BMDRV.REX`, `BMREAD.REX`, `BMSTUB`)** | Uncompiled REXX orchestrator, safe `QTEMP` IPC readback, and dry-run/stub worker flow |
+| Done | **Private Pool & Owned Subsystem (`BMPOOL`, `BMPOOL.REX`)** | Safe pool-size planning (`*BASE` floor reserve), `BMOWN`/`BMOWNB` ownership manifest, `QCAPCMD` worker submission, live `JOBI0150`/`SSTS0300` routing verification, and partial-failure rollback |
+| Done | **Measurement Collector (`BMCOL`, `BMCOL.REX`)** | Phase-scoped `SSTS0200`/`SSTS0300`/`JOBI0150` (and optional `MATRMD`) snapshots with delta validation |
+| Done | **Stats & Structured Results (`BMSTAT`, `BMRSLT`, `BMRSLT.REX`)** | Rate & empirical 95% CI engine, FNV-1a checksummed persistence, RFC 8259 JSON export, and legacy `BRESULT` CSV migration |
+
+All 9 Phase 1 native targets have compiled cleanly with `BMBUILD.REX` (`BUILD STATUS=SUCCESS`) and passed live execution—including the full `BMPOOL` `PLAN → SETUP → START → RUN → STOP → CLEANUP` lifecycle—on a physical 16 MiB OS/400 V3R2M0 9402-200 system.
+
+## What's Next
+
+- **Phase 2 — First Workloads, Time Budget & Reports:**
+  - Deterministic integer CPU workload (`BMCPU`)
+  - Pool-relative keyed physical/logical dataset generator (`BMDATA`, default `2x` private pool)
+  - 1,800-second whole-run time-budget allocator, 60 s cleanup tail, and safe cancellation
+  - Fixed-width 80-column saved/spooled reports and comparable cross-machine exports
+- **Phase 3 — Paging, Transactions & Recovery:**
+  - Sequential-read / paging workload
+  - Single-worker keyed transaction mix (`BMTXWORK` + statically bound `BMTXSUB`, `COMMIT(*NONE)`, `WAITRCD(2)` lock-timeout accounting, 1-in-20 insert/delete)
+  - Interruption cleanup & stale-run reconciliation across crashes
+- **Phase 4 — Multi-Worker Coordination & Determinism:**
+  - Multi-job batch worker fan-out with shared start/stop deadline and aggregated metrics
+  - End-to-end workload correctness and determinism verification
+- **Phase 5 — Hardware-Derived Concurrency Sweep:**
+  - Automated `1, 0.5x, 1x, 2x, 4x` thread sweep curve reporting throughput, CI95, paging, and CPU scaling
+- **Phase 6 — Live Hardware Qualification & Release:**
+  - Live failure/cancellation recovery tests on physical hardware
+  - Multi-release qualification across CISC (`V2R3`–`V3R2`) and POWER (`V4R4`, `V5R2`, modern IBM i)
+  - Release guide and community result-comparison methodology
+
+See **[`suite/README.md`](suite/README.md)** for full source layout, release profiles, and OS/400 build/run instructions.
+
+---
+
+## Stable Native Benchmark (from `main`)
 
 A native OS/400 disk and CPU benchmark written in fixed-format ILE RPG, CL, DDS, and ILE C for classic AS/400 systems (validated on OS/400 V3R2M0). No PASE or QShell is required.
 

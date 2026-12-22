@@ -1,0 +1,6 @@
+# release|architecture|evidence|CRTBNDC options
+V2R3M0|CISC IMPI|provisional: handover Sec.7 verifies P4 V2R3 STRREXPRC only; CRTBNDC/options/headers/live build unverified|OUTPUT(*PRINT) OPTIMIZE(*BASIC)
+V3R1M0|CISC IMPI|provisional: handover Sec.7 checks P5 V3R1 runtime PTFs only; CRTBNDC/options/headers/live build unverified|OUTPUT(*PRINT) OPTIMIZE(*BASIC)
+V3R2M0|CISC IMPI|live AS400SYS V3R2M0 (diagnostics/suite/v3r2-live-transcript.txt): verbatim BMHELLO.C/BMBUILD.REX/BMRUN.REX built and ran via STRREXPRC with OPTIMIZE(*BASIC); negative V9R9M0/CPF7CFF/NOEXIST/missing-member paths verified|OUTPUT(*PRINT) OPTIMIZE(*BASIC)
+V4R4M0|POWER|provisional: handover Sec.7 checks P11 V4R4 API headers only; CRTBNDC/options/headers/live build unverified|OUTPUT(*PRINT) OPTIMIZE(*BASIC)
+V5R2M0|POWER|provisional: handover Sec.7 checks P14 V5R2 QSYSINC/H(QWCRSSTS) only; V5R1+ removed OPTIMIZE(*BASIC) so V5R2M0 uses OPTIMIZE(20); live build unverified|OUTPUT(*PRINT) OPTIMIZE(20)
