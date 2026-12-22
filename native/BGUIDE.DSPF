@@ -1,0 +1,127 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R SETUP
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                      CF06(06 'How the test works')
+     A                                  2  4'D S K B E N C H'
+     A                                      COLOR(WHT)
+     A                                  2 48'CONFIGURE YOUR RUN'
+     A                                      COLOR(TRQ)
+     A                                  4  4'Choose the workload, then press'
+     A                                  4 36'Enter to start.'
+     A                                      COLOR(WHT)
+     A                                  6  4'4096-byte records'
+     A            URECS          7S 0B  6 27
+     A                                  6 39'1 - 32767 (256 = 1 MiB)'
+     A                                  8  4'Random operations'
+     A            UOPS           7S 0B  8 27
+     A                                  8 39'1 - 1000000 per random phase'
+     A                                 10  4'Write policy'
+     A            UFORCE         5A  B 10 27
+     A                                 10 39'*NONE buffered / *EACH forced'
+     A                                 12  4'Read cache'
+     A            UCACHE         7A  B 12 27
+     A                                 12 39'*NORMAL / *PURGE before reads'
+     A                                 14  4'Worker pool (KiB)'
+     A            UPKB           5S 0B 14 27
+     A                                 14 39'0=current; 1024-4096=private'
+     A                                 16  4'Use at least 64 records. Larger'
+     A                                 16 36'runs will take longer.'
+     A                                 17  4'Reads can still use cached data,'
+     A                                 17 37'even with *PURGE.'
+     A                                 18  4'Dhrystone: 25,000 iterations'
+     A                                 18 33'after disk measurements.'
+     A                                 19  4'Other jobs affect results.'
+     A            UERROR        72A  O 21  4
+     A                                      COLOR(RED)
+     A                                 23  4'Enter Start benchmark    F3 Exit'
+     A                                 23 37'   F12 Cancel'
+     A                                 24  4'F6 How the test works'
+     A                                      COLOR(TRQ)
+     A          R PROGRESS
+     A                                      KEEP
+     A                                      FRCDTA
+     A                                      LOCK
+     A                                  2  4'D S K B E N C H'
+     A                                      COLOR(WHT)
+     A                                  2 49'BENCHMARK IN PROGRESS'
+     A                                      COLOR(YLW)
+     A                                  4  4'RECORDS'
+     A            PRECS          7A  O  4 13
+     A                                  4 26'RANDOM OPS'
+     A            POPS           7A  O  4 39
+     A                                  5  4'WRITE'
+     A            PFORCE         5A  O  5 13
+     A                                  5 26'READ CACHE'
+     A            PCACHE         7A  O  5 39
+     A            PENV          29A  O  5 49
+     A                                      COLOR(TRQ)
+     A            PSTAGE        68A  O  7  4
+     A                                      COLOR(WHT)
+     A                                  9  4'RNG overhead'
+     A            P1            48A  O  9 25
+     A                                 10  4'Sequential write'
+     A            P2            48A  O 10 25
+     A                                 11  4'Sequential read'
+     A            P3            48A  O 11 25
+     A                                 12  4'Random read'
+     A            P4            48A  O 12 25
+     A                                 13  4'Random update'
+     A            P5            48A  O 13 25
+     A                                 14  4'Verify contents'
+     A            P6            48A  O 14 25
+     A                                 15  4'Dhrystone CPU'
+     A            P7            48A  O 15 25
+     A                                 17  4'COMPLETED STAGES'
+     A            PBAR          32A  O 17 23
+     A                                      COLOR(TRQ)
+     A                                 19  4'Results update between phases;'
+     A                                 19 35'refresh'
+     A                                 19 43'time is not timed.'
+     A                                 20  4'A long phase can leave this screen'
+     A                                 20 39'unchanged while it works.'
+     A            PHELP1        72A  O 22  4
+     A            PHELP2        72A  O 23  4
+     A                                      COLOR(TRQ)
+     A          R WORKLOAD
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Back')
+     A                                  2  4'HOW THE TEST WORKS'
+     A                                      COLOR(TRQ)
+     A                                  4  4'The test uses a new file of'
+     A                                  4 32'4096-byte records in QTEMP.'
+     A                                  5  4'Records sets the file size. 256'
+     A                                  5 36'records = 1 MiB.'
+     A                                  6  4'Random operations sets the count'
+     A                                  6 37'for EACH random phase.'
+     A                                  8  4'1. CPU baseline: generate record'
+     A                                  8 37'numbers without file I/O.'
+     A                                  9  4'2. Sequential write: fill the'
+     A                                  9 34'file, one record at a time.'
+     A                                 10  4'3. Sequential read: read every'
+     A                                 10 35'record in file order.'
+     A                                 11  4'4. Random read: fetch records by'
+     A                                 11 37'relative record number.'
+     A                                 12  4'5. Random update: fetch a'
+     A                                 12 30'record, change it, write it'
+     A                                 12 58'back.'
+     A                                 14  4'Random reads and updates use the'
+     A                                 14 37'same seeded sequence.'
+     A                                 15  4'A record can be selected more'
+     A                                 15 34'than once. One worker does'
+     A                                 16  4'one operation at a time; the'
+     A                                 16 33'phases run in the order above.'
+     A                                 18  4'File I/O timing starts after'
+     A                                 18 33'open and includes close.'
+     A                                 19  4'Cache preparation and screen'
+     A                                 19 33'updates are outside the timer.'
+     A                                 20  4'The CPU baseline is reported'
+     A                                 20 33'separately, not subtracted.'
+     A                                 21  4'Finally, check every record ID,'
+     A                                 21 36'contents and the file count.'
+     A                                 22  4'Ops/s counts file operations; it'
+     A                                 22 37'does not count disk I/Os.'
+     A                                 23  4'Dhrystone follows: a separate'
+     A                                 23 34'CPU/compiler score.'
+     A                                 24  4'Enter or F12 Back    F3 Exit'
+     A                                      COLOR(TRQ)

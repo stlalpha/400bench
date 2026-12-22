@@ -1,0 +1,5 @@
+     A          R PRTLINE                   SPACEA(1)
+     A            PTEXT         80A        1
+     A          R PRTHEAD                   SKIPB(1) SPACEA(1)
+     A                                     1 'AS/400 DISK BENCHMARK'
+     A                                    24 '- report continued'

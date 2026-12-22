@@ -1,0 +1,9 @@
+             PGM
+             OVRDBF     FILE(BIDLE) TOFILE(QTEMP/BIDLE)
+             OVRDBF     FILE(BDISK) TOFILE(QTEMP/BDISK)
+             OVRDBF     FILE(BREPORT) TOFILE(QTEMP/BREPORT)
+             OVRPRTF    FILE(BRPRINT) TOFILE(DSKBENCH/BRPRINT) +
+                          HOLD(*YES) SAVE(*YES) USRDTA(DSKTEST)
+             CALL       PGM(DSKBENCH/PRTREPORT)
+             DLTOVR     FILE(BIDLE BDISK BREPORT BRPRINT)
+             ENDPGM

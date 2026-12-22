@@ -1,0 +1,8 @@
+ Elapsed time . . . . . . . :   00:00:10                                       System name . . . . . . . :   AS400SYS
+ Unit  Type    (M)  Used    Rqs  Size (K)    Rqs    Rqs    (K)    (K)  Busy  ASP  Type  Status     Size  % Used   Size  % Used
+    1  6606   1967  23.9   12.3        .0     .0     .0     .0     .0    50    1  MRR   ACTIVE     1967   23.9       0     .0
+    1  6606   1967  23.9 ******        .0     .0     .0     .0     .0     0    1  MRR   ACTIVE     1967   23.9       0     .0
+    1  6606   1967  23.9     .0        .0     .0     .0     .0     .0   100    1  MRR   ACTIVE     1967   23.9       0     .0
+ Elapsed time . . . . . . . :   00:00:10                                       System name . . . . . . . :   AS400SYS
+ Unit  Type    (M)  Used    Rqs  Size (K)    Rqs    Rqs    (K)    (K)  Busy  ASP  Type  Status     Size  % Used   Size  % Used
+    1  6606   1967  23.9     .1        .0     .0     .0     .0     .0     0    1  MRR   ACTIVE     1967   23.9       0     .0

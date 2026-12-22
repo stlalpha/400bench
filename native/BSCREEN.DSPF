@@ -1,0 +1,153 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Back')
+     A          R CARD
+     A                                      CA06(06 'Measurement notes')
+     A                                  2  4'D S K B E N C H'
+     A                                      COLOR(WHT)
+     A                                  2 47'STORAGE PERFORMANCE / V3R2'
+     A                                      COLOR(TRQ)
+     A                                  3  4'SYNTHETIC WORKLOAD REPORT'
+     A                                      COLOR(TRQ)
+     A                                  3 58'VERIFIED / PASS'
+     A                                      COLOR(GRN)
+     A                                      DSPATR(RI)
+     A                                  5  4'RUN'
+     A            CRUN          17A  O  5  9
+     A                                      COLOR(WHT)
+     A                                  5 33'WRITE POLICY'
+     A            CFORCE         5A  O  5 47
+     A                                      COLOR(WHT)
+     A                                  6  4'RECORDS'
+     A            CRECS          7A  O  6 13
+     A                                      COLOR(WHT)
+     A                                  6 23'x 4096 bytes'
+     A            CENV          29A  O  6 47
+     A                                  7  4'READ CACHE'
+     A            CCACHE         7A  O  7 16
+     A                                      COLOR(WHT)
+     A                                  7 26'Applied before each read phase'
+     A                                  8  3'-----------------------'
+     A                                      COLOR(TRQ)
+     A                                  8 28'-----------------------'
+     A                                      COLOR(TRQ)
+     A                                  8 53'-----------------------'
+     A                                      COLOR(TRQ)
+     A                                  9  5'WORKLOAD'
+     A                                      COLOR(TRQ)
+     A                                  9 25'SECONDS'
+     A                                      COLOR(TRQ)
+     A                                  9 42'LOGICAL OPS/S'
+     A                                      COLOR(TRQ)
+     A                                  9 65'MiB/S'
+     A                                      COLOR(TRQ)
+     A                                 10  5'SEQ WRITE'
+     A                                      COLOR(WHT)
+     A            S1            16A  O 10 17
+     A                                      COLOR(WHT)
+     A            O1            16A  O 10 36
+     A                                      COLOR(WHT)
+     A            M1            16A  O 10 55
+     A                                      COLOR(WHT)
+     A            B1            32A  O 11 18
+     A                                      COLOR(TRQ)
+     A                                 12  5'SEQ READ'
+     A                                      COLOR(WHT)
+     A            S2            16A  O 12 17
+     A                                      COLOR(WHT)
+     A            O2            16A  O 12 36
+     A                                      COLOR(WHT)
+     A            M2            16A  O 12 55
+     A                                      COLOR(WHT)
+     A            B2            32A  O 13 18
+     A                                      COLOR(TRQ)
+     A                                 14  5'RAND READ'
+     A                                      COLOR(WHT)
+     A            S3            16A  O 14 17
+     A                                      COLOR(WHT)
+     A            O3            16A  O 14 36
+     A                                      COLOR(WHT)
+     A            M3            16A  O 14 55
+     A                                      COLOR(WHT)
+     A            B3            32A  O 15 18
+     A                                      COLOR(TRQ)
+     A                                 16  5'RAND UPDATE'
+     A                                      COLOR(WHT)
+     A            S4            16A  O 16 17
+     A                                      COLOR(WHT)
+     A            O4            16A  O 16 36
+     A                                      COLOR(WHT)
+     A            M4            16A  O 16 55
+     A                                      COLOR(WHT)
+     A            B4            32A  O 17 18
+     A                                      COLOR(TRQ)
+     A                                 18  5'Bars: throughput relative to'
+     A                                 18 34'fastest workload in this run.'
+     A                                 19  3'-----------------------'
+     A                                      COLOR(TRQ)
+     A                                 19 28'-----------------------'
+     A                                      COLOR(TRQ)
+     A                                 19 53'-----------------------'
+     A                                      COLOR(TRQ)
+     A            CBASE         72A  O 20  4
+     A            CCPU          72A  O 21  4
+     A                                      COLOR(GRN)
+     A                                 22  4'Logical throughput; cached reads'
+     A                                      COLOR(YLW)
+     A                                 22 37'may not reach disk.'
+     A                                      COLOR(YLW)
+     A                                 24  4'F3 Exit F6 Measurement notes F12'
+     A                                      COLOR(TRQ)
+     A                                 24 37'Back'
+     A                                      COLOR(TRQ)
+     A          R NOTES
+     A                                  2  4'D S K B E N C H / MEASUREMENT'
+     A                                      COLOR(WHT)
+     A                                  2 34'NOTES'
+     A                                      COLOR(WHT)
+     A                                  4  3'-----------------------'
+     A                                      COLOR(TRQ)
+     A                                  4 28'-----------------------'
+     A                                      COLOR(TRQ)
+     A                                  4 53'-----------------------'
+     A                                      COLOR(TRQ)
+     A                                  5  4'WORKLOAD AND CACHE'
+     A                                      COLOR(WHT)
+     A                                  6  4'SEQ WRITE creates records;'
+     A                                  6 31'allocation and close are timed.'
+     A                                  7  4'SEQ/RAND READ can hit RAM;'
+     A                                  7 31'random reads may repeat.'
+     A                                  8  4'RAND UPDATE is one CHAIN +'
+     A                                  8 31'UPDATE per operation.'
+     A                                  9  4'Use idle/workload disk snapshots'
+     A                                  9 37'to assess physical activity.'
+     A                                 10  4'*NONE buffers writes; *EACH'
+     A                                 10 32'forces changed records.'
+     A                                 11  4'*PURGE prepares each read phase;'
+     A                                 11 37'caches can refill.'
+     A                                 12  4'Preparation and progress updates'
+     A                                 12 37'are outside phase timers.'
+     A                                 14  4'PRIVATE POOL: A FIXED RAM BUDGET'
+     A                                      COLOR(WHT)
+     A                                 15  4'A separate subsystem runs one'
+     A                                 15 34'benchmark worker.'
+     A                                 16  4'The worker uses the chosen RAM'
+     A                                 16 35'pool; the screen stays outside.'
+     A                                 17  4'Code, data and system overhead'
+     A                                 17 35'share this RAM budget.'
+     A                                 18  4'When that RAM fills, OS/400'
+     A                                 18 32'moves pages between RAM and'
+     A                                 18 60'disk.'
+     A                                 19  4'Reads may still hit RAM or'
+     A                                 19 31'drive/controller caches.'
+     A                                 20  4'CPU and disks remain shared;'
+     A                                 20 33'other jobs can affect results.'
+     A                                 21  4'Compare the same pool size,'
+     A                                 21 32'dataset and cache/write'
+     A                                 21 56'settings.'
+     A                                 22  4'Short runs check operation.'
+     A                                 22 32'Prefer 10+ seconds per phase.'
+     A                                 23  4'Reports: DSKBENCH/DSKREPORT.'
+     A                                 23 33'CSV: DSKBENCH/BRESULT.'
+     A                                 24  4'F3 Exit    F12 Results'
+     A                                      COLOR(TRQ)

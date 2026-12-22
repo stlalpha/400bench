@@ -1,0 +1,130 @@
+             PGM        PARM(&WANT &RESET &INFO)
+             DCL        VAR(&WANT) TYPE(*DEC) LEN(7 0)
+             DCL        VAR(&RESET) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&INFO) TYPE(*CHAR) LEN(128)
+             DCL        VAR(&JOB) TYPE(*CHAR) LEN(256)
+             DCL        VAR(&SYS) TYPE(*CHAR) LEN(4096)
+             DCL        VAR(&LEN) TYPE(*CHAR) LEN(4)
+             DCL        VAR(&ERR) TYPE(*CHAR) LEN(4) VALUE(X'00000000')
+             DCL        VAR(&FMT) TYPE(*CHAR) LEN(8)
+             DCL        VAR(&JNAME) TYPE(*CHAR) LEN(26) VALUE('*')
+             DCL        VAR(&JID) TYPE(*CHAR) LEN(16)
+             DCL        VAR(&POOL) TYPE(*DEC) LEN(7 0)
+             DCL        VAR(&PRI) TYPE(*DEC) LEN(7 0)
+             DCL        VAR(&SLICE) TYPE(*DEC) LEN(7 0)
+             DCL        VAR(&BYTES) TYPE(*DEC) LEN(9 0)
+             DCL        VAR(&COUNT) TYPE(*DEC) LEN(9 0)
+             DCL        VAR(&STRIDE) TYPE(*DEC) LEN(9 0)
+             DCL        VAR(&POS) TYPE(*DEC) LEN(9 0)
+             DCL        VAR(&AT) TYPE(*DEC) LEN(9 0)
+             DCL        VAR(&N) TYPE(*DEC) LEN(9 0)
+             DCL        VAR(&SIZE) TYPE(*DEC) LEN(7 0)
+             DCL        VAR(&ACT) TYPE(*DEC) LEN(7 0)
+             DCL        VAR(&TXT7) TYPE(*CHAR) LEN(7)
+             DCL        VAR(&TXT10) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&VALUE) TYPE(*DEC) LEN(10 0)
+             MONMSG     MSGID(CPF0000 MCH0000) EXEC(GOTO FAIL)
+             CHGVAR     VAR(&INFO) VALUE(' ')
+             IF         COND(&WANT *NE 0 *AND &WANT *NE -1 *AND +
+                          (&WANT *LT 1024 *OR +
+                          &WANT *GT 4096)) THEN(GOTO FAIL)
+             IF         COND(&RESET *NE '*YES' *AND +
+                          &RESET *NE '*NO') THEN(GOTO FAIL)
+             CHGVAR     VAR(%BIN(&LEN)) VALUE(256)
+             CHGVAR     VAR(&FMT) VALUE('JOBI0150')
+             CALL       PGM(QSYS/QUSRJOBI) PARM(&JOB &LEN &FMT +
+                          &JNAME &JID)
+             IF         COND(%BIN(&JOB 1 4) *LT 116) THEN(GOTO FAIL)
+             CHGVAR     VAR(&POOL) VALUE(%BIN(&JOB 101 4))
+             CHGVAR     VAR(&PRI) VALUE(%BIN(&JOB 65 4))
+             CHGVAR     VAR(&SLICE) VALUE(%BIN(&JOB 69 4))
+             IF         COND(&WANT *GT 0) THEN(DO)
+             IF         COND(&POOL *LE 2 *OR &PRI *NE 50 *OR +
+                          &SLICE *NE 2000 *OR +
+                          %SST(&JOB 61 1) *NE 'B') THEN(GOTO FAIL)
+             ENDDO
+             IF         COND(&WANT *EQ -1) THEN(CHGVAR &POOL 2)
+             CHGVAR     VAR(%BIN(&LEN)) VALUE(4096)
+             CHGVAR     VAR(&FMT) VALUE('SSTS0300')
+             CALL       PGM(QSYS/QWCRSSTS) PARM(&SYS &LEN &FMT &RESET +
+                          &ERR)
+             CHGVAR     VAR(&BYTES) VALUE(%BIN(&SYS 5 4))
+             IF         COND(&BYTES *LT 44 *OR &BYTES *GT 4096 *OR +
+                          %BIN(&SYS 1 4) *GT &BYTES) THEN(GOTO FAIL)
+             CHGVAR     VAR(&COUNT) VALUE(%BIN(&SYS 33 4))
+             CHGVAR     VAR(&POS) VALUE(%BIN(&SYS 37 4) + 1)
+             CHGVAR     VAR(&STRIDE) VALUE(%BIN(&SYS 41 4))
+             IF         COND(&COUNT *LT 1 *OR &COUNT *GT 64 *OR +
+                          &POS *LT 45 *OR &STRIDE *LT 84 *OR +
+                          &STRIDE *GT 4096) THEN(GOTO FAIL)
+             CHGVAR     VAR(&N) VALUE(1)
+ LOOP:       IF         COND(&POS + &STRIDE - 1 *GT &BYTES) +
+                          THEN(GOTO FAIL)
+             IF         COND(%BIN(&SYS &POS 4) *EQ &POOL) +
+                          THEN(GOTO FOUND)
+             CHGVAR     VAR(&POS) VALUE(&POS + &STRIDE)
+             CHGVAR     VAR(&N) VALUE(&N + 1)
+             IF         COND(&N *LE &COUNT) THEN(GOTO LOOP)
+             GOTO       FAIL
+ FOUND:      CHGVAR     VAR(&AT) VALUE(&POS + 4)
+             CHGVAR     VAR(&SIZE) VALUE(%BIN(&SYS &AT 4))
+             CHGVAR     VAR(&AT) VALUE(&POS + 12)
+             CHGVAR     VAR(&ACT) VALUE(%BIN(&SYS &AT 4))
+             IF         COND(&WANT *GT 0) THEN(DO)
+             IF         COND(&SIZE *NE &WANT *OR &ACT *NE 1) +
+                          THEN(GOTO FAIL)
+             CHGVAR     VAR(&AT) VALUE(&POS + 54)
+             IF         COND(%SST(&SYS &AT 10) *NE 'DBPOOL') +
+                          THEN(GOTO FAIL)
+             CHGVAR     VAR(&AT) VALUE(&POS + 64)
+             IF         COND(%SST(&SYS &AT 10) *NE 'DSKBENCH') +
+                          THEN(GOTO FAIL)
+             CHGVAR     VAR(&AT) VALUE(&POS + 74)
+             IF         COND(%SST(&SYS &AT 10) *NE '*FIXED') +
+                          THEN(GOTO FAIL)
+             ENDDO
+             CHGVAR     VAR(&TXT7) VALUE(&POOL)
+             CHGVAR     VAR(%SST(&INFO 1 7)) VALUE(&TXT7)
+             CHGVAR     VAR(&TXT7) VALUE(&SIZE)
+             CHGVAR     VAR(%SST(&INFO 8 7)) VALUE(&TXT7)
+             CHGVAR     VAR(&TXT7) VALUE(&ACT)
+             CHGVAR     VAR(%SST(&INFO 22 7)) VALUE(&TXT7)
+             CHGVAR     VAR(&TXT7) VALUE(&PRI)
+             CHGVAR     VAR(%SST(&INFO 29 7)) VALUE(&TXT7)
+             CHGVAR     VAR(&TXT7) VALUE(&SLICE)
+             CHGVAR     VAR(%SST(&INFO 36 7)) VALUE(&TXT7)
+             CHGVAR     VAR(&AT) VALUE(&POS + 8)
+             CHGVAR     VAR(&VALUE) VALUE(%BIN(&SYS &AT 4))
+             CHGVAR     VAR(&TXT7) VALUE(&VALUE)
+             CHGVAR     VAR(%SST(&INFO 15 7)) VALUE(&TXT7)
+             CHGVAR     VAR(&AT) VALUE(&POS + 44)
+             CHGVAR     VAR(%SST(&INFO 43 40)) VALUE(%SST(&SYS &AT 40))
+             CHGVAR     VAR(%SST(&INFO 83 6)) VALUE(%SST(&SYS 25 6))
+             CHGVAR     VAR(&AT) VALUE(&POS + 16)
+             CHGVAR     VAR(&VALUE) VALUE(%BIN(&SYS &AT 4))
+             IF         COND(&VALUE *LT 0) THEN(GOTO FAIL)
+             CHGVAR     VAR(&TXT10) VALUE(&VALUE)
+             CHGVAR     VAR(%SST(&INFO 89 10)) VALUE(&TXT10)
+             CHGVAR     VAR(&AT) VALUE(&POS + 20)
+             CHGVAR     VAR(&VALUE) VALUE(%BIN(&SYS &AT 4))
+             IF         COND(&VALUE *LT 0) THEN(GOTO FAIL)
+             CHGVAR     VAR(&TXT10) VALUE(&VALUE)
+             CHGVAR     VAR(%SST(&INFO 99 10)) VALUE(&TXT10)
+             CHGVAR     VAR(&AT) VALUE(&POS + 24)
+             CHGVAR     VAR(&VALUE) VALUE(%BIN(&SYS &AT 4))
+             IF         COND(&VALUE *LT 0) THEN(GOTO FAIL)
+             CHGVAR     VAR(&TXT10) VALUE(&VALUE)
+             CHGVAR     VAR(%SST(&INFO 109 10)) VALUE(&TXT10)
+             CHGVAR     VAR(&AT) VALUE(&POS + 28)
+             CHGVAR     VAR(&VALUE) VALUE(%BIN(&SYS &AT 4))
+             IF         COND(&VALUE *LT 0) THEN(GOTO FAIL)
+             CHGVAR     VAR(&TXT10) VALUE(&VALUE)
+             CHGVAR     VAR(%SST(&INFO 119 10)) VALUE(&TXT10)
+             RETURN
+ FAIL:       CHGVAR     VAR(&INFO) VALUE(' ')
+             SNDPGMMSG  MSGID(CPF9898) MSGF(QCPFMSG) +
+                          MSGDTA('Pool check failed: API data unavailable +
+                          or worker pool, size, activity, priority or +
+                          time slice differs from the requested setup.') +
+                          MSGTYPE(*ESCAPE)
+             ENDPGM
